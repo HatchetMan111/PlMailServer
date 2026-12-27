@@ -1,0 +1,23 @@
+# Minimaler Upstream-compose-Nachbau für die Tests (Struktur wie karatektus/pl_mail).
+# Nur für Mock-Harness/Inner-Tests – nicht für den echten Betrieb.
+x-app-image: &app-image ghcr.io/karatektus/pl_mail:latest
+
+services:
+  secrets-init:
+    image: *app-image
+    restart: "no"
+    entrypoint: ["generate-secrets"]
+  php:
+    image: *app-image
+    restart: unless-stopped
+    ports:
+      - target: 80
+        published: 80
+        protocol: tcp
+  worker:
+    image: *app-image
+    restart: unless-stopped
+    command: php bin/console app:work
+  database:
+    image: postgres:18-alpine
+    restart: unless-stopped
